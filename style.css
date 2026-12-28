@@ -104,10 +104,8 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0b0
 /* treino em andamento */
 #session{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(150px + var(--safeb))}
 #session header{position:sticky;top:0;z-index:2;background:var(--br);color:var(--on);padding:calc(8px + env(safe-area-inset-top,0px)) 14px 10px;display:flex;align-items:center;gap:10px}#session header .ic:hover{background:#0002}
-#session .in2,.sets input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;padding:4px}
+#session .in2{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;padding:4px}
 .ex{border-bottom:1px solid var(--line);max-width:760px;margin:auto;padding:0 18px}.ex .item{padding:12px 0}.ex .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:800;flex:none}.ex.done .n{background:var(--btn);color:var(--onbtn)}
-.sets{display:grid;gap:8px}.sets>div{display:grid;grid-template-columns:28px minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center;text-align:center}.sets .hd2{font-size:13px;color:var(--mute)}
-.ck{width:48px;height:46px;border-radius:9px;background:var(--soft);display:grid;place-items:center}.ck[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}.sets .ok input{background:var(--soft);border-color:transparent}
 #rest{position:fixed;z-index:12;inset:auto 0 0;background:var(--ac);color:var(--onac);padding:10px 16px calc(10px + var(--safeb));display:flex;align-items:center;gap:10px}#rest .big{font-size:34px;min-width:96px}#rest .btn{background:#14170f;color:#fff}#rest i{position:absolute;inset:0 auto auto 0;height:4px;background:#14170f}
 .onb{max-width:620px;margin:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px 120px;display:grid;gap:22px}.prog{display:flex;gap:5px}.prog i{flex:1;height:8px;border-radius:2px;background:var(--line)}.prog .on{background:var(--mk)}
 .foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + var(--safeb));display:flex;gap:10px}.foot .btn:last-child{flex:1}
@@ -136,8 +134,6 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .edit{display:flex;align-items:center;gap:6px;flex:none;font-weight:700;color:var(--tx);font-size:15px}.edit svg.i{width:18px;height:18px}
 
 /* descanso entre as séries */
-.sets .rs{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;color:var(--mute);font-size:15px}.rs span{flex:1;height:2px;background:var(--line);border-radius:2px}
-.sets .rs.on{color:var(--ink)}.rs.on b{font-size:28px;background:var(--ac);color:var(--onac);border-radius:10px;padding:4px 14px}.rs.on span{background:var(--mk)}
 #rest .nx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rest .g{min-width:0}#rest .big{font-size:44px;line-height:1}#rest i{height:6px}
 
 /* balança de alimentos */
@@ -151,3 +147,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .meal+.meal{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.meal .list>li:last-child{border-bottom:0}.add{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--btn);color:var(--onbtn)}.meal h3{font-size:19px}.meal .row{padding-bottom:8px}.meal .item>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .item .ic{width:22px}#fl{min-height:50vh}
 @media(max-width:420px){#nav{padding-inline:2px}#nav button{font-size:12px;letter-spacing:-.01em}}
+
+.srs{display:flex;gap:8px;flex-wrap:wrap}.sr{flex:1 0 44px;max-width:88px;height:44px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:800}.sr.ok{background:var(--ac);color:var(--onac)}.sr[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
+.stp{display:grid;grid-template-columns:minmax(0,1fr) 56px 92px 56px;gap:8px;align-items:center}.stp .lb{font-weight:700}.stp button{height:56px;border-radius:12px;background:var(--soft);font-size:28px;font-weight:700;line-height:1;touch-action:manipulation}.stp input{width:100%;height:56px;border:0;background:none;text-align:center;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;padding:0}
+.btn.big1{min-height:60px;font-size:18px;flex:1}.dts details{border-top:1px solid var(--line)}.dts details>div{padding-bottom:16px}
