@@ -148,6 +148,6 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .gr .in{text-align:center;font-weight:800;font-size:22px;min-width:0}.gr .btn{flex:none;padding-inline:16px}.gr .g{min-width:0}
 .nut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;border-block:1px solid var(--line);padding:16px 0}.nut .kc{grid-column:1/-1}.nut div:not(.kc) b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .fbars .mrow{grid-template-columns:96px minmax(0,1fr) 98px}
-.meal+.meal{margin-top:26px}.meal h3{font-size:19px}.meal .row{padding-bottom:8px}.meal .item>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.meal+.meal{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.meal .list>li:last-child{border-bottom:0}.add{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--btn);color:var(--onbtn)}.meal h3{font-size:19px}.meal .row{padding-bottom:8px}.meal .item>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .item .ic{width:22px}#fl{min-height:50vh}
 @media(max-width:420px){#nav{padding-inline:2px}#nav button{font-size:12px;letter-spacing:-.01em}}
