@@ -6,29 +6,47 @@ const Store = (() => {
   const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const os = (n, m = 'readwrite') => idb.transaction(n, m).objectStore(n);
   // Segunda cópia no aparelho (sem fotos), para o caso de o banco de dados não abrir
-  const LS = 'gymevolution', big = id => isPhoto(id) || id === 'avatar'; let mt;
-  const mirror = () => { clearTimeout(mt); mt = null; if (window.claude) return; try { localStorage.setItem(LS, JSON.stringify({ only: !idb, docs: [...D].filter(([k]) => !big(k)) })); } catch (e) { console.warn(e); } };
+  const LS = 'gymevolution', big = id => isPhoto(id) || id === 'avatar', gone = new Set(); let mt, behind = false, tries = 0, rt, failed = false;
+  const mirror = () => { clearTimeout(mt); mt = null; if (window.claude) return; try { localStorage.setItem(LS, JSON.stringify({ only: behind || !idb, gone: [...gone], active: meta.active, docs: [...D].filter(([k]) => !big(k)) })); } catch (e) { console.warn(e); } };
   const readMirror = () => { if (window.claude) return null; try { return JSON.parse(localStorage.getItem(LS)); } catch { return null; } };
   addEventListener('pagehide', () => mt && mirror());
-  const openDb = () => new Promise((ok, no) => { const r = indexedDB.open('anilha', 1), t = setTimeout(() => no(Error('demorou')), 4000); r.onupgradeneeded = () => { r.result.createObjectStore('docs'); r.result.createObjectStore('meta'); }; r.onsuccess = () => { clearTimeout(t); ok(r.result); }; r.onerror = () => { clearTimeout(t); no(r.error); }; });
-  const save = (n, k, v) => { if (n === 'docs') { clearTimeout(mt); mt = setTimeout(mirror, 200); } if (idb) try { v === undefined ? os(n).delete(k) : os(n).put(v, k); } catch (e) { console.warn(e); } };
+  const openDb = () => new Promise((ok, no) => { const r = indexedDB.open('anilha', 1), t = setTimeout(() => no(Error('demorou')), 4000); r.onupgradeneeded = () => { r.result.createObjectStore('docs'); r.result.createObjectStore('meta'); }; r.onsuccess = () => { clearTimeout(t); const b = r.result; b.onclose = () => idb === b && lost(); ok(b); }; r.onerror = () => { clearTimeout(t); no(r.error); }; });
+  // O iPhone pode derrubar a conexão com o banco: marca a segunda cópia como a mais nova, reabre e regrava
+  function lost() {
+    behind = true; mirror(); if (rt || tries > 4) return; tries++;
+    rt = setTimeout(async () => {
+      try {
+        const b = await openDb(), t = b.transaction(['docs', 'meta'], 'readwrite'), d = t.objectStore('docs'), m = t.objectStore('meta');
+        for (const [k, v] of D) d.put(v, k); for (const k of gone) d.delete(k);
+        for (const k in meta) meta[k] === undefined ? m.delete(k) : m.put(JSON.parse(JSON.stringify(meta[k])), k);
+        await new Promise((ok, no) => { t.oncomplete = ok; t.onabort = () => no(t.error); });
+        idb = b; behind = false; gone.clear(); rt = null; mirror();
+      } catch (e) { console.warn('banco', e); rt = null; lost(); }
+    }, 800);
+  }
+  const save = (n, k, v) => {
+    if (n === 'docs' || k === 'active') { clearTimeout(mt); mt = setTimeout(mirror, 200); if (n === 'docs') v === undefined ? gone.add(k) : gone.delete(k); }
+    try { const s = os(n); v === undefined ? s.delete(k) : s.put(v, k); s.transaction.onabort = () => lost(); s.transaction.oncomplete = () => { if (!behind && n === 'docs') gone.delete(k); }; } catch (e) { console.warn(e); lost(); }
+  };
   const setMeta = (k, v) => { meta[k] = v; save('meta', k, v === undefined ? undefined : JSON.parse(JSON.stringify(v))); };
   const keepDirty = () => setMeta('dirty', [...dirty]);
   async function open() {
     try {
-      for (let n = 0; !idb; n++) try { idb = await openDb(); } catch (e) { if (n > 1) throw e; await new Promise(r => setTimeout(r, 300)); }
-      for (const n of ['docs', 'meta']) {
-        const [k, v] = await Promise.all([req(os(n, 'readonly').getAllKeys()), req(os(n, 'readonly').getAll())]);
-        k.forEach((x, i) => n === 'docs' ? D.set(x, v[i]) : meta[x] = v[i]);
-      }
+      for (let n = 0; ; n++) try {
+        const b = await openDb(), t = b.transaction(['docs', 'meta']), d = t.objectStore('docs'), m = t.objectStore('meta');
+        const [dk, dv, mk, mv] = await Promise.all([d.getAllKeys(), d.getAll(), m.getAllKeys(), m.getAll()].map(req));
+        dk.forEach((x, i) => D.set(x, dv[i])); mk.forEach((x, i) => meta[x] = mv[i]); idb = b; break;
+      } catch (e) { if (n > 1) throw e; await new Promise(r => setTimeout(r, 400)); }
       (meta.dirty || []).forEach(x => dirty.add(x));
       navigator.storage?.persist?.().catch(() => {});
     } catch (e) { idb = null; console.warn('sem IndexedDB', e); }
     const m = readMirror();
     if (m?.docs?.length && (m.only || !D.has('profile'))) {
-      if (m.only && idb) { const has = new Set(m.docs.map(d => d[0])); for (const k of [...D.keys()]) if (!big(k) && !has.has(k)) { D.delete(k); save('docs', k); } }
+      if (m.active) setMeta('active', m.active); else if (m.only) setMeta('active');
+      for (const k of m.gone || []) if (D.delete(k)) save('docs', k);
       for (const [k, v] of m.docs) { D.set(k, v); save('docs', k, v); }
     }
+    failed = !idb && !D.has('profile');
     if (D.size) mirror();
   }
   function put(id, o) { o = JSON.parse(JSON.stringify(o)); D.set(id, o); save('docs', id, o); dirty.add(id); keepDirty(); flush(); }
@@ -73,5 +91,5 @@ const Store = (() => {
     } catch (e) { console.warn(e); first(); }
   }
   function wipe() { for (const k of [...D.keys()]) del(k); setMeta('active'); setMeta('draft'); }
-  return { D, meta, open, put, del, setMeta, connect, wipe, get status() { return status; }, set onChange(f) { onChange = f; }, all: p => [...D].filter(([k]) => k.startsWith(p)).map(([k, v]) => ({ id: k, ...v })) };
+  return { D, meta, open, put, del, setMeta, connect, wipe, get status() { return status; }, get failed() { return failed; }, set onChange(f) { onChange = f; }, all: p => [...D].filter(([k]) => k.startsWith(p)).map(([k, v]) => ({ id: k, ...v })) };
 })();
