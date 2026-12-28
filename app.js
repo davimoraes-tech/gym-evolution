@@ -358,7 +358,7 @@ function welcome() {
   $('#nav').hidden = true;
   $('#main').innerHTML = `<div class="hello"><div class="hi1"><p class="logo">Gym Evolution</p><h1>Boas-vindas! Que bom ter você aqui.</h1><p>Não importa se é seu primeiro treino ou se você já treina há anos: aqui você evolui no seu ritmo, um treino de cada vez.</p>
   <ul><li>${ic('gym')}<span>Uma ficha feita para sua rotina</span></li><li>${ic('body')}<span>Seu peso ideal e suas metas</span></li><li>${ic('up')}<span>Fotos, cargas e recordes para ver o progresso</span></li></ul>
-  <button class="btn y w" data-do="hello">Vamos começar</button><p class="s">São 7 etapas rápidas para montar seu treino.</p></div><div class="stage">${Rig.svg(exOf('agachamento-livre'), true)}</div></div>`;
+  <button class="btn y w" data-do="hello">Vamos começar</button><p class="s">São 7 etapas rápidas para montar seu treino.</p></div><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#14170f"/><g fill="#c6f432" transform="translate(50 50) rotate(34.4) scale(1.05)"><rect x="-20" y="-3.5" width="40" height="7"/><rect x="-26" y="-19" width="10" height="38" rx="3.5"/><rect x="16" y="-19" width="10" height="38" rx="3.5"/><rect x="-35" y="-12" width="7.5" height="24" rx="3"/><rect x="27.5" y="-12" width="7.5" height="24" rx="3"/></g></svg></div>`;
 }
 function onboard() {
   if (!dr.days) { dr = { ...blank(), ...(Store.meta.draft?.dr || {}) }; step = Store.meta.draft?.step ?? -1; }

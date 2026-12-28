@@ -117,10 +117,10 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 /* boas-vindas */
 #nav[hidden]~main{margin-left:0;padding-bottom:0}
 .hello{min-height:100dvh;background:var(--br);color:var(--on);display:grid;align-content:center;justify-content:center;grid-template-columns:minmax(0,440px);gap:24px;padding:calc(24px + env(safe-area-inset-top,0px)) 22px calc(24px + var(--safeb))}
-.hello .stage{order:-1;width:min(100%,34vh);margin:auto}
+.hello .mark{order:-1;width:112px;display:block}
 .hi1{display:grid;gap:16px}.logo{font-size:24px;font-weight:900;font-stretch:118%;letter-spacing:-.03em}
 .hello ul{display:grid;gap:10px;margin-bottom:6px}.hello li{display:flex;align-items:center;gap:12px;font-weight:600}
-@media(min-width:820px){.hello{grid-template-columns:minmax(0,460px) minmax(0,460px);gap:64px;align-items:center}.hello .stage{order:0;width:100%}}
+@media(min-width:820px){.hello{grid-template-columns:minmax(0,460px) minmax(0,460px);gap:64px;align-items:center}.hello .mark{order:0;width:min(100%,320px);margin:auto}}
 
 /* foto de perfil */
 .av{position:relative;width:44px;height:44px;border-radius:50%;flex:none;background:var(--ac);color:var(--onac);display:grid;place-items:center;font-weight:800;font-size:18px}

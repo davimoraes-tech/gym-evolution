@@ -5,21 +5,31 @@ const Store = (() => {
   const isPhoto = id => id.startsWith('p-');
   const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const os = (n, m = 'readwrite') => idb.transaction(n, m).objectStore(n);
-  const save = (n, k, v) => { if (idb) try { v === undefined ? os(n).delete(k) : os(n).put(v, k); } catch (e) { console.warn(e); } };
+  // Segunda cópia no aparelho (sem fotos), para o caso de o banco de dados não abrir
+  const LS = 'gymevolution', big = id => isPhoto(id) || id === 'avatar'; let mt;
+  const mirror = () => { clearTimeout(mt); mt = null; if (window.claude) return; try { localStorage.setItem(LS, JSON.stringify({ only: !idb, docs: [...D].filter(([k]) => !big(k)) })); } catch (e) { console.warn(e); } };
+  const readMirror = () => { if (window.claude) return null; try { return JSON.parse(localStorage.getItem(LS)); } catch { return null; } };
+  addEventListener('pagehide', () => mt && mirror());
+  const openDb = () => new Promise((ok, no) => { const r = indexedDB.open('anilha', 1), t = setTimeout(() => no(Error('demorou')), 4000); r.onupgradeneeded = () => { r.result.createObjectStore('docs'); r.result.createObjectStore('meta'); }; r.onsuccess = () => { clearTimeout(t); ok(r.result); }; r.onerror = () => { clearTimeout(t); no(r.error); }; });
+  const save = (n, k, v) => { if (n === 'docs') { clearTimeout(mt); mt = setTimeout(mirror, 200); } if (idb) try { v === undefined ? os(n).delete(k) : os(n).put(v, k); } catch (e) { console.warn(e); } };
   const setMeta = (k, v) => { meta[k] = v; save('meta', k, v === undefined ? undefined : JSON.parse(JSON.stringify(v))); };
   const keepDirty = () => setMeta('dirty', [...dirty]);
   async function open() {
     try {
-      const r = indexedDB.open('anilha', 1);
-      r.onupgradeneeded = () => { r.result.createObjectStore('docs'); r.result.createObjectStore('meta'); };
-      idb = await req(r);
+      for (let n = 0; !idb; n++) try { idb = await openDb(); } catch (e) { if (n > 1) throw e; await new Promise(r => setTimeout(r, 300)); }
       for (const n of ['docs', 'meta']) {
         const [k, v] = await Promise.all([req(os(n, 'readonly').getAllKeys()), req(os(n, 'readonly').getAll())]);
         k.forEach((x, i) => n === 'docs' ? D.set(x, v[i]) : meta[x] = v[i]);
       }
       (meta.dirty || []).forEach(x => dirty.add(x));
       navigator.storage?.persist?.().catch(() => {});
-    } catch (e) { console.warn('sem IndexedDB', e); }
+    } catch (e) { idb = null; console.warn('sem IndexedDB', e); }
+    const m = readMirror();
+    if (m?.docs?.length && (m.only || !D.has('profile'))) {
+      if (m.only && idb) { const has = new Set(m.docs.map(d => d[0])); for (const k of [...D.keys()]) if (!big(k) && !has.has(k)) { D.delete(k); save('docs', k); } }
+      for (const [k, v] of m.docs) { D.set(k, v); save('docs', k, v); }
+    }
+    if (D.size) mirror();
   }
   function put(id, o) { o = JSON.parse(JSON.stringify(o)); D.set(id, o); save('docs', id, o); dirty.add(id); keepDirty(); flush(); }
   function del(id) { D.delete(id); save('docs', id); dirty.add(id); keepDirty(); flush(); }
