@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gym Evolution</title>
+<meta name="claude:search" content="Aplicativo de academia em português. A pessoa informa peso, altura, objetivo e dias de treino, e recebe peso ideal, calorias e uma divisão de treino pronta. Tem exercícios com vídeos reais e demonstrações animadas, registro de cargas com descanso cronometrado, fotos de evolução, medidas, água, gráficos e balança de alimentos com calorias, proteína, carboidrato e gordura. Visual verde-limão com preto, em modo claro ou escuro. Também chamado de app de treino, ficha de musculação ou diário fitness.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c6f432">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/192.png">
+<link rel="apple-touch-icon" href="icones/180.png">
+<meta name="apple-mobile-web-app-title" content="Gym Evolution">
+<style>#inst{background:#14170f;color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;display:grid;gap:10px}#inst div{display:flex;gap:10px}#inst button{min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;color:#fff}#inst .ok{background:#c6f432;color:#14170f}@media(min-width:1000px){#inst{margin-left:212px}}</style>
+</head>
+<body>
+<nav id="nav" hidden></nav>
+<main id="main"><p class="boot">Preparando seu treino…</p></main>
+<div id="session" hidden></div>
+<div id="rest" hidden></div>
+<dialog id="sheet"></dialog>
+<dialog id="ask"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="media.js"></script>
+<script src="foods.js"></script>
+<script src="rig.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="instalar.js"></script>
+</body>
+</html>
