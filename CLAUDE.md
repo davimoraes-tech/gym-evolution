@@ -24,6 +24,7 @@ Se mudar algo durante o teste, rode o passo 3 de novo e recarregue a página dua
 
 - **Não perder os dados de quem já usa.** Não mude o nome do banco (`anilha`), a chave `gymevolution` do localStorage nem o formato dos registros (`profile`, `plan`, `w-`, `s-`, `m-`, `d-`, `p-`, `x-`, `f-`) sem converter os antigos.
 - Os dados ficam presos ao endereço do site. Trocar o domínio faz todo mundo começar do zero.
+- Há três cópias dos dados: IndexedDB, localStorage e o cache `copia-1`. O `sw.js` não pode apagar esse cache.
 - Falha ao abrir o banco nunca pode levar às boas-vindas como se fosse o primeiro uso.
 - Conferir toda tela nova no modo claro, no escuro e em 360 px de largura.
 - Textos em português simples. Os vídeos tocam dentro do app, sem mandar para o YouTube.
