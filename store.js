@@ -48,13 +48,17 @@ const Store = (() => {
     if (m?.docs?.length && (m.only || !D.has('profile'))) {
       if (m.active) setMeta('active', m.active); else if (m.only) setMeta('active');
       for (const k of m.gone || []) if (D.delete(k)) save('docs', k);
-      for (const [k, v] of m.docs) { D.set(k, v); save('docs', k, v); }
+      for (const [k, v] of m.docs) { if (m.only && JSON.stringify(D.get(k)) !== JSON.stringify(v)) dirty.add(k); D.set(k, v); save('docs', k, v); }
     }
     failed = !idb && !D.has('profile');
     if (D.size) { had = true; mirror(); }
   }
-  function put(id, o) { o = JSON.parse(JSON.stringify(o)); D.set(id, o); save('docs', id, o); dirty.add(id); keepDirty(); flush(); }
-  function del(id) { D.delete(id); save('docs', id); dirty.add(id); keepDirty(); flush(); }
+  function put(id, o) { o = JSON.parse(JSON.stringify(o)); D.set(id, o); save('docs', id, o); dirty.add(id); keepDirty(); flush(); hook(); }
+  function del(id) { D.delete(id); save('docs', id); dirty.add(id); keepDirty(); flush(); hook(); }
+  // Usados pela conta com e-mail (nuvem.js)
+  let hook = () => {};
+  const remote = (id, o) => { if (o) { D.set(id, o); save('docs', id, o); } else if (D.delete(id)) save('docs', id); };
+  function reset() { for (const k of [...D.keys()]) { D.delete(k); save('docs', k); } dirty.clear(); keepDirty(); for (const k of ['active', 'draft', 'owner', 'cur', 'fotos', 'semConta']) setMeta(k); }
   async function flush() {
     if (!cols || busy) return; busy = true;
     try {
@@ -95,5 +99,5 @@ const Store = (() => {
     } catch (e) { console.warn(e); first(); }
   }
   function wipe() { for (const k of [...D.keys()]) del(k); setMeta('active'); setMeta('draft'); }
-  return { D, meta, open, put, del, setMeta, connect, wipe, get status() { return status; }, get failed() { return failed; }, set onChange(f) { onChange = f; }, all: p => [...D].filter(([k]) => k.startsWith(p)).map(([k, v]) => ({ id: k, ...v })) };
+  return { D, meta, dirty, keepDirty, remote, reset, changed: () => onChange(), set onDirty(f) { hook = f; }, open, put, del, setMeta, connect, wipe, get status() { return status; }, get failed() { return failed; }, set onChange(f) { onChange = f; }, all: p => [...D].filter(([k]) => k.startsWith(p)).map(([k, v]) => ({ id: k, ...v })) };
 })();

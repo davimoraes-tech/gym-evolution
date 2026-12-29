@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /contas/{uid}/docs/{id} {
+      function dono() { return request.auth != null && request.auth.uid == uid; }
+      allow read, delete: if dono();
+      allow create, update: if dono()
+        && request.resource.data.keys().hasOnly(['j', 't'])
+        && request.resource.data.t == request.time
+        && (request.resource.data.j == null || (request.resource.data.j is string && request.resource.data.j.size() < 500000));
+    }
+  }
+}

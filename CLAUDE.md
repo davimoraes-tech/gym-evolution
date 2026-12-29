@@ -16,6 +16,7 @@ Se mudar algo durante o teste, rode o passo 3 de novo e recarregue a página dua
 
 - `app.js`: telas e ações. `data-do="acao:arg"` chama o objeto `A`; `data-in="chave:arg"` chama `N`; as telas ficam em `V`.
 - `store.js`: dados salvos no aparelho.
+- `conta.js`: chaves do Firebase (vazio = login desligado). `nuvem.js`: login e sincronização. `firestore.rules`: regras do banco, coladas no painel do Firebase.
 - `data.js`: exercícios e divisões. `foods.js`: alimentos, com valores por 100 g. `media.js`: lista de vídeos reais. `rig.js`: exercícios animados.
 - `style.css`: visual e cores. `instalar.js`: aviso de instalação. `sw.js`: uso sem internet.
 - `videos/`: um `.mp4` e um `.jpg` por exercício.
@@ -23,6 +24,7 @@ Se mudar algo durante o teste, rode o passo 3 de novo e recarregue a página dua
 ## Cuidados
 
 - **Não perder os dados de quem já usa.** Não mude o nome do banco (`anilha`), a chave `gymevolution` do localStorage nem o formato dos registros (`profile`, `plan`, `w-`, `s-`, `m-`, `d-`, `p-`, `x-`, `f-`) sem converter os antigos.
+- O login é opcional. Sessão vencida ou falta de internet nunca pode apagar os dados do aparelho.
 - Os dados ficam presos ao endereço do site. Trocar o domínio faz todo mundo começar do zero.
 - Há três cópias dos dados: IndexedDB, localStorage e o cache `copia-1`. O `sw.js` não pode apagar esse cache.
 - Falha ao abrir o banco nunca pode levar às boas-vindas como se fosse o primeiro uso.
