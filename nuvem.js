@@ -8,7 +8,7 @@ const Conta = (() => {
   const err = c => Object.assign(Error(c), { code: c });
   async function call(url, body, auth) {
     let r; const ab = new AbortController(), t = setTimeout(() => ab.abort(), 20000);
-    try { r = await fetch(url, { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'application/json', ...(auth && { Authorization: 'Bearer ' + auth }) }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = (Array.isArray(j) ? j[0] : j).error || {}; throw err(String(url.startsWith(FS) ? e.status : e.message || r.status).split(' ')[0]); } return j; }
+    try { r = await fetch(url, { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'application/json', ...(url.startsWith(AU) && { 'X-Firebase-Locale': 'pt-BR' }), ...(auth && { Authorization: 'Bearer ' + auth }) }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = (Array.isArray(j) ? j[0] : j).error || {}; throw err(String(url.startsWith(FS) ? e.status : e.message || r.status).split(' ')[0]); } return j; }
     catch (e) { throw e.code && typeof e.code === 'string' ? e : err('REDE'); } finally { clearTimeout(t); }
   }
   const auth = (m, b) => call(`${AU}/accounts:${m}?key=${CONTA.apiKey}`, b);
